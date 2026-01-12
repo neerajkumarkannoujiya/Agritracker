@@ -1,0 +1,279 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Farmer Dashboard | AgriTracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(120deg, #eef7f0, #f9fcf8);
+            padding: 25px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #1a723a;
+            font-size: 26px;
+            font-weight: 600;
+        }
+
+        .home-btn {
+            padding: 10px 22px;
+            background: #1a723a;
+            color: #fff;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .home-btn:hover {
+            background: #145c2f;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+            margin-bottom: 35px;
+        }
+
+        .action-card {
+            background: #fff;
+            padding: 26px;
+            border-radius: 18px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .action-card span {
+            font-size: 38px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .action-card h2 {
+            font-size: 20px;
+            color: #1a723a;
+            margin-bottom: 8px;
+        }
+
+        .count {
+            font-size: 34px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .action-btn {
+            display: inline-block;
+            padding: 10px 22px;
+            background: linear-gradient(135deg, #1a723a, #249a4a);
+            color: #fff;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 35px;
+        }
+
+        .chart-card {
+            background: #fff;
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+        }
+
+        .chart-card h3 {
+            text-align: center;
+            color: #1a723a;
+            margin-bottom: 10px;
+        }
+
+        canvas {
+            max-height: 220px;
+        }
+
+        .lists {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .list-card {
+            background: #fff;
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+        }
+
+        .list-card h3 {
+            color: #1a723a;
+            margin-bottom: 12px;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            font-size: 14px;
+        }
+
+        ul li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        ul li:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <h1>🌾 Farmer Data Dashboard</h1>
+    <a href="{% url 'home' %}" class="home-btn">← Back to Home</a>
+</div>
+
+<!-- ACTION / SUMMARY -->
+<div class="actions">
+    <div class="action-card">
+        <span>🌱</span>
+        <h2>Total Fields</h2>
+        <div class="count">{{ fields.count }}</div>
+        <a href="{% url 'add_field' %}" class="action-btn">Add Field</a>
+    </div>
+
+    <div class="action-card">
+        <span>🌾</span>
+        <h2>Total Crops</h2>
+        <div class="count">{{ crops.count }}</div>
+        <a href="{% url 'add_crop' %}" class="action-btn">Add Crop</a>
+    </div>
+</div>
+
+<!-- CHARTS -->
+<div class="charts">
+    <div class="chart-card">
+        <h3>Fields vs Crops</h3>
+        <canvas id="summaryChart"
+                data-fields="{{ fields.count }}"
+                data-crops="{{ crops.count }}">
+        </canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Farm Data Distribution</h3>
+        <canvas id="pieChart"
+                data-fields="{{ fields.count }}"
+                data-crops="{{ crops.count }}">
+        </canvas>
+    </div>
+</div>
+
+<!-- LISTS -->
+<div class="lists">
+    <div class="list-card">
+        <h3>Your Fields</h3>
+        <ul>
+            {% for field in fields %}
+                <li>{{ field.field_name }} — {{ field.area_acres }} acres</li>
+            {% empty %}
+                <li>No fields added</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="list-card">
+        <h3>Your Crops</h3>
+        <ul>
+            {% for crop in crops %}
+                <li>{{ crop.crop_name }} ({{ crop.field.field_name }})</li>
+            {% empty %}
+                <li>No crops added</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<!-- SAFE CHART SCRIPT (NO DJANGO VARS INSIDE JS) -->
+<script>
+(function () {
+
+    /* ---------- SUMMARY CHART ---------- */
+    const summaryCanvas = document.getElementById('summaryChart');
+
+    const totalFields = {{ fields.count }};
+    const totalCrops = {{ crops.count }};
+
+    new Chart(summaryCanvas, {
+        type: 'doughnut',
+        data: {
+            labels: ['Fields', 'Crops'],
+            datasets: [{
+                data: [totalFields, totalCrops],
+                backgroundColor: ['#1a723a', '#66bb6a']
+            }]
+        },
+        options: {
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+
+
+    /* ---------- FARM DATA DISTRIBUTION (CROPS PER FIELD) ---------- */
+    const labels = {{ field_crop_labels|safe }};
+    const values = {{ field_crop_values|safe }};
+
+    const pieCanvas = document.getElementById('pieChart');
+
+    if (labels.length > 0) {
+        new Chart(pieCanvas, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: [
+                        '#1a723a', '#43a047', '#66bb6a',
+                        '#81c784', '#a5d6a7'
+                    ]
+                }]
+            },
+            options: {
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    } else {
+        pieCanvas.parentElement.innerHTML =
+            "<p style='text-align:center;color:#777'>No crop data available</p>";
+    }
+
+})();
+</script>
+
+
+</body>
+</html>

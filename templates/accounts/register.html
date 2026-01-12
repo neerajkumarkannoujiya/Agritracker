@@ -1,0 +1,241 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register | AgriTracker</title>
+
+    <link href="https://fonts.googleapis.com/css?family=Poppins:400,600&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a81368914c.js"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ===== Background ===== */
+body{
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(
+        rgba(0,0,0,0.45),
+        rgba(0,0,0,0.45)
+    ),
+    url("{% static 'images/farm-bg.jpg' %}") no-repeat center center/cover;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ===== Container ===== */
+.container{
+    width: 100%;
+    max-width: 720px;
+    background: rgba(255,255,255,0.95);
+    padding: 3rem 3.2rem;
+    border-radius: 18px;
+    box-shadow: 0 25px 45px rgba(0,0,0,0.25);
+    backdrop-filter: blur(10px);
+    animation: fadeUp 0.7s ease-in-out;
+}
+
+/* ===== Animation ===== */
+@keyframes fadeUp{
+    from{
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to{
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== Title ===== */
+.form-title{
+    font-size: 2.4rem;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 2rem;
+    color: #2e7d32;
+}
+
+/* ===== Form Layout ===== */
+.main-user-info{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 20px;
+}
+
+/* ===== Input Box ===== */
+.user-input-box{
+    display: flex;
+    flex-direction: column;
+}
+
+.user-input-box label{
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: #555;
+}
+
+.user-input-box input{
+    height: 44px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    padding: 0 12px;
+    font-size: 15px;
+    transition: all 0.3s ease;
+}
+
+.user-input-box input:focus,
+.user-input-box input:hover{
+    outline: none;
+    border-color: #38d39f;
+}
+
+/* ===== Submit Button ===== */
+.form-submit-btn{
+    margin-top: 2.5rem;
+}
+
+.form-submit-btn input{
+    width: 100%;
+    height: 50px;
+    border-radius: 30px;
+    border: none;
+    background: linear-gradient(to right,#2e7d32,#38d39f);
+    color: #fff;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.form-submit-btn input:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(56,211,159,0.4);
+}
+
+/* ===== Divider ===== */
+.divider{
+    display: flex;
+    align-items: center;
+    margin: 2rem 0 1.3rem;
+    color: #aaa;
+    font-size: 14px;
+}
+
+.divider::before,
+.divider::after{
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #ddd;
+}
+
+.divider span{
+    padding: 0 12px;
+}
+
+/* ===== Login Section ===== */
+.login{
+    text-align: center;
+    font-size: 15px;
+    color: #555;
+}
+
+.login a{
+    margin-left: 6px;
+    color: #2e7d32;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.login a:hover{
+    color: #38d39f;
+    text-decoration: underline;
+}
+
+/* ===== Mobile ===== */
+@media(max-width: 600px){
+    .container{
+        padding: 2rem;
+    }
+    .main-user-info{
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+{% include 'messages.html' %}
+
+<div class="container">
+
+    <h1 class="form-title">Create Your Account</h1>
+
+    <form action="{% url 'register' %}" method="POST">
+        {% csrf_token %}
+
+        <div class="main-user-info">
+
+            <div class="user-input-box">
+                <label>First Name</label>
+                <input type="text" name="firstname" placeholder="Enter first name" required>
+            </div>
+
+            <div class="user-input-box">
+                <label>Last Name</label>
+                <input type="text" name="lastname" placeholder="Enter last name" required>
+            </div>
+
+            <div class="user-input-box">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Choose a username" required>
+            </div>
+
+            <div class="user-input-box">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="user-input-box">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Create a password" required>
+            </div>
+
+            <div class="user-input-box">
+                <label>Confirm Password</label>
+                <input type="password" name="confirm_password" placeholder="Confirm password" required>
+            </div>
+
+        </div>
+
+        <div class="form-submit-btn">
+            <input type="submit" value="Register">
+        </div>
+
+        <div class="divider">
+            <span>OR</span>
+        </div>
+
+        <div class="login">
+            Already registered?
+            <a href="{% url 'login' %}">Login here</a>
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

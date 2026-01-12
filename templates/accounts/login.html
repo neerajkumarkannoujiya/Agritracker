@@ -1,0 +1,242 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | AgriTracker</title>
+
+    <link href="https://fonts.googleapis.com/css?family=Poppins:400,600&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a81368914c.js"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body{
+    font-family: 'Poppins', sans-serif;
+    background: #f5f7fa;
+}
+
+.container{
+    width: 100%;
+    height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 2rem;
+}
+
+.img{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.img img{
+    width: 420px;
+}
+
+.login-content{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+form{
+    width: 560px;
+    background: rgba(255,255,255,0.95);
+    padding: 3rem 2.8rem;
+    border-radius: 15px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    text-align: center;
+    backdrop-filter: blur(8px);
+}
+
+
+form img{
+    width: 90px;
+    margin-bottom: 10px;
+}
+
+form h2{
+    margin-bottom: 1.5rem;
+    font-size: 2rem;
+    color: #333;
+}
+
+.input-div{
+    position: relative;
+    display: grid;
+    grid-template-columns: 10% 90%;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #d9d9d9;
+}
+
+.i{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #aaa;
+}
+
+.input-div h5{
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    font-size: 15px;
+    color: #999;
+    transition: 0.3s;
+}
+
+.input-div.focus h5{
+    top: -6px;
+    font-size: 12px;
+    color: #38d39f;
+}
+
+.input-div input{
+    border: none;
+    outline: none;
+    background: none;
+    width: 100%;
+    padding: 8px;
+    font-size: 1rem;
+}
+
+.btn{
+    width: 100%;
+    height: 45px;
+    border-radius: 25px;
+    border: none;
+    background: linear-gradient(to right,#32be8f,#38d39f);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 1rem;
+}
+
+.btn:hover{
+    opacity: 0.9;
+}
+
+/* Social Login */
+.extra-login{
+    margin: 1.5rem 0 0.5rem;
+    font-size: 14px;
+    color: #777;
+}
+
+.social-list{
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+
+.social-list li{
+    width: 48%;
+}
+
+.social-list a{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 5px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.facebook-bg{ background: #3b5998; }
+.google-bg{ background: #db4437; }
+
+.register{
+    margin-top: 1.5rem;
+    font-size: 14px;
+}
+
+.register a{
+    color: #38d39f;
+    text-decoration: none;
+}
+
+/* Responsive */
+@media(max-width: 900px){
+    .container{
+        grid-template-columns: 1fr;
+    }
+    .img{
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="img">
+        <img src="{% static 'images/bg.svg' %}">
+    </div>
+
+    <div class="login-content">
+        <form action="{% url 'login' %}" method="POST">
+            {% csrf_token %}
+            <img src="{% static 'images/avatar.png' %}">
+            <h2>Welcome Back</h2>
+
+            <div class="input-div one">
+                <div class="i"><i class="fas fa-user"></i></div>
+                <div>
+                    <h5>Username</h5>
+                    <input type="text" name="username" class="input">
+                </div>
+            </div>
+
+            <div class="input-div">
+                <div class="i"><i class="fas fa-lock"></i></div>
+                <div>
+                    <h5>Password</h5>
+                    <input type="password" name="password" class="input">
+                </div>
+            </div>
+
+            <input type="submit" class="btn" value="Login">
+
+            <div class="extra-login">Or login with</div>
+
+            <ul class="social-list">
+                <li><a href="#" class="facebook-bg"><i class="fab fa-facebook-f"></i> Facebook</a></li>
+                <li><a href="#" class="google-bg"><i class="fab fa-google"></i> Google</a></li>
+            </ul>
+
+            <div class="register">
+                Don’t have an account?
+                <a href="{% url 'register' %}">Register</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const inputs = document.querySelectorAll(".input");
+inputs.forEach(input => {
+    input.addEventListener("focus", () => input.parentNode.parentNode.classList.add("focus"));
+    input.addEventListener("blur", () => {
+        if(input.value === "") {
+            input.parentNode.parentNode.classList.remove("focus");
+        }
+    });
+});
+</script>
+
+</body>
+</html>
